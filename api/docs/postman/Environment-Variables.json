@@ -1,0 +1,76 @@
+{
+	"id": "lab-platform-env",
+	"name": "🏥 Lab Platform Environment",
+	"values": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000",
+			"type": "default",
+			"enabled": true,
+			"description": "API Gateway base URL"
+		},
+		{
+			"key": "authToken",
+			"value": "",
+			"type": "secret",
+			"enabled": true,
+			"description": "JWT authentication token (auto-populated)"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "default",
+			"enabled": true,
+			"description": "Current user ID (auto-populated)"
+		},
+		{
+			"key": "bookingId",
+			"value": "",
+			"type": "default",
+			"enabled": true,
+			"description": "Booking ID for testing (auto-populated)"
+		},
+		{
+			"key": "testId",
+			"value": "",
+			"type": "default",
+			"enabled": true,
+			"description": "Test ID for booking (auto-populated)"
+		},
+		{
+			"key": "packageId",
+			"value": "",
+			"type": "default",
+			"enabled": true,
+			"description": "Package ID for booking (auto-populated)"
+		},
+		{
+			"key": "labId",
+			"value": "64a1b2c3d4e5f6789012345",
+			"type": "default",
+			"enabled": true,
+			"description": "Lab partner ID for testing"
+		},
+		{
+			"key": "paymentId",
+			"value": "",
+			"type": "default",
+			"enabled": true,
+			"description": "Payment ID for testing"
+		},
+		{
+			"key": "reportId",
+			"value": "64a1b2c3d4e5f6789012345",
+			"type": "default",
+			"enabled": true,
+			"description": "Report ID for testing"
+		},
+		{
+			"key": "phlebotomistId",
+			"value": "64a1b2c3d4e5f6789012345",
+			"type": "default",
+			"enabled": true,
+			"description": "Phlebotomist ID for tracking"
+		}
+	]
+}

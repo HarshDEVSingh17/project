@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Platform UI Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+        }
+
+        .nav-tab.active {
+            background: white;
+            border-bottom-color: #4facfe;
+            color: #4facfe;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .price {
+            font-size: 1.5em;
+            color: #4facfe;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .status {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .badge {
+            background: #4facfe;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin: 2px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Lab Platform API</h1>
+            <p>Complete Laboratory Booking and Management System</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('tests')">🧪 Tests</button>
+            <button class="nav-tab" onclick="showTab('packages')">📦 Packages</button>
+            <button class="nav-tab" onclick="showTab('labs')">🏥 Labs</button>
+            <button class="nav-tab" onclick="showTab('booking')">📅 Book Test</button>
+            <button class="nav-tab" onclick="showTab('status')">📊 Status</button>
+        </div>
+
+        <div class="content">
+            <!-- Tests Tab -->
+            <div id="tests" class="tab-content active">
+                <h2>Available Tests</h2>
+                <input type="text" class="search-box" placeholder="Search tests..." onkeyup="searchTests(this.value)">
+                <div id="tests-list" class="grid">
+                    <div class="loading">Loading tests...</div>
+                </div>
+            </div>
+
+            <!-- Packages Tab -->
+            <div id="packages" class="tab-content">
+                <h2>Health Packages</h2>
+                <div id="packages-list" class="grid">
+                    <div class="loading">Loading packages...</div>
+                </div>
+            </div>
+
+            <!-- Labs Tab -->
+            <div id="labs" class="tab-content">
+                <h2>Diagnostic Centers</h2>
+                <div id="labs-list" class="grid">
+                    <div class="loading">Loading labs...</div>
+                </div>
+            </div>
+
+            <!-- Booking Tab -->
+            <div id="booking" class="tab-content">
+                <h2>Book Your Test</h2>
+                <div class="card">
+                    <h3>Quick Booking</h3>
+                    <p>Fill in your details to book a test or package.</p>
+                    <button class="btn" onclick="simulateBooking()">📅 Simulate Booking</button>
+                    <button class="btn btn-secondary" onclick="showBookings()">📋 View My Bookings</button>
+                </div>
+                <div id="booking-result"></div>
+            </div>
+
+            <!-- Status Tab -->
+            <div id="status" class="tab-content">
+                <h2>System Status</h2>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="tests-count">0</div>
+                        <div class="stat-label">Tests Available</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="packages-count">0</div>
+                        <div class="stat-label">Packages Available</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="labs-count">0</div>
+                        <div class="stat-label">Labs Available</div>
+                    </div>
+                </div>
+                <div id="api-status">
+                    <div class="loading">Checking API status...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let testsData = [];
+        let packagesData = [];
+        let labsData = [];
+
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load data for the tab
+            switch(tabName) {
+                case 'tests':
+                    loadTests();
+                    break;
+                case 'packages':
+                    loadPackages();
+                    break;
+                case 'labs':
+                    loadLabs();
+                    break;
+                case 'status':
+                    loadStatus();
+                    break;
+            }
+        }
+
+        // Load tests from API
+        async function loadTests() {
+            try {
+                const response = await fetch(`${API_BASE}/tests`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    testsData = data.data;
+                    displayTests(testsData);
+                    document.getElementById('tests-count').textContent = data.count;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                document.getElementById('tests-list').innerHTML = 
+                    `<div class="error">Error loading tests: ${error.message}</div>`;
+            }
+        }
+
+        // Display tests
+        function displayTests(tests) {
+            const container = document.getElementById('tests-list');
+            
+            if (tests.length === 0) {
+                container.innerHTML = '<div class="error">No tests available</div>';
+                return;
+            }
+            
+            container.innerHTML = tests.map(test => `
+                <div class="card">
+                    <h3>${test.name}</h3>
+                    <p>${test.description}</p>
+                    <div class="price">₹${test.price}</div>
+                    <span class="status info">${test.category}</span>
+                    <span class="status success">${test.duration}</span>
+                    ${test.preparation ? `<p><strong>Preparation:</strong> ${test.preparation}</p>` : ''}
+                    <button class="btn" onclick="bookTest('${test._id}')">Book Now</button>
+                </div>
+            `).join('');
+        }
+
+        // Load packages from API
+        async function loadPackages() {
+            try {
+                const response = await fetch(`${API_BASE}/packages`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    packagesData = data.data;
+                    displayPackages(packagesData);
+                    document.getElementById('packages-count').textContent = data.count;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                document.getElementById('packages-list').innerHTML = 
+                    `<div class="error">Error loading packages: ${error.message}</div>`;
+            }
+        }
+
+        // Display packages
+        function displayPackages(packages) {
+            const container = document.getElementById('packages-list');
+            
+            if (packages.length === 0) {
+                container.innerHTML = '<div class="error">No packages available</div>';
+                return;
+            }
+            
+            container.innerHTML = packages.map(pkg => `
+                <div class="card">
+                    <h3>${pkg.name}</h3>
+                    <p>${pkg.description}</p>
+                    <div class="price">₹${pkg.price} ${pkg.originalPrice > pkg.price ? `<span style="text-decoration: line-through; color: #999;">₹${pkg.originalPrice}</span>` : ''}</div>
+                    <span class="status info">${pkg.category}</span>
+                    <span class="status warning">${pkg.suitableFor}</span>
+                    ${pkg.popular ? '<span class="status success">Popular</span>' : ''}
+                    <p><strong>Includes:</strong> ${pkg.testsIncluded.map(t => t.testName).join(', ')}</p>
+                    <button class="btn" onclick="bookPackage('${pkg._id}')">Book Now</button>
+                </div>
+            `).join('');
+        }
+
+        // Load labs from API
+        async function loadLabs() {
+            try {
+                const response = await fetch(`${API_BASE}/labs`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    labsData = data.data;
+                    displayLabs(labsData);
+                    document.getElementById('labs-count').textContent = data.count;
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                document.getElementById('labs-list').innerHTML = 
+                    `<div class="error">Error loading labs: ${error.message}</div>`;
+            }
+        }
+
+        // Display labs
+        function displayLabs(labs) {
+            const container = document.getElementById('labs-list');
+            
+            if (labs.length === 0) {
+                container.innerHTML = '<div class="error">No labs available</div>';
+                return;
+            }
+            
+            container.innerHTML = labs.map(lab => `
+                <div class="card">
+                    <h3>${lab.name}</h3>
+                    <p>${lab.description || 'Leading diagnostic center'}</p>
+                    <p><strong>Address:</strong> ${lab.address.street}, ${lab.address.city}</p>
+                    <p><strong>Phone:</strong> ${lab.phone}</p>
+                    <span class="status info">${lab.specialties.join(', ')}</span>
+                    ${lab.homeCollection.available ? '<span class="status success">Home Collection Available</span>' : ''}
+                    <span class="status warning">₹${lab.homeCollection.charges} for home collection</span>
+                    <button class="btn" onclick="selectLab('${lab._id}')">Select Lab</button>
+                </div>
+            `).join('');
+        }
+
+        // Search tests
+        function searchTests(query) {
+            const filtered = testsData.filter(test => 
+                test.name.toLowerCase().includes(query.toLowerCase()) ||
+                test.description.toLowerCase().includes(query.toLowerCase()) ||
+                test.category.toLowerCase().includes(query.toLowerCase())
+            );
+            displayTests(filtered);
+        }
+
+        // Simulate booking
+        function simulateBooking() {
+            const resultDiv = document.getElementById('booking-result');
+            resultDiv.innerHTML = `
+                <div class="card">
+                    <h3>🎉 Booking Simulation</h3>
+                    <p>This would normally open a booking form where you can:</p>
+                    <ul>
+                        <li>Select tests or packages</li>
+                        <li>Choose lab and time slot</li>
+                        <li>Enter patient details</li>
+                        <li>Upload prescription (if needed)</li>
+                        <li>Make payment</li>
+                    </ul>
+                    <p><strong>Status:</strong> <span class="status success">Ready for Implementation</span></p>
+                </div>
+            `;
+        }
+
+        // Show bookings
+        function showBookings() {
+            const resultDiv = document.getElementById('booking-result');
+            resultDiv.innerHTML = `
+                <div class="card">
+                    <h3>📋 My Bookings</h3>
+                    <p>This would display your booked tests and packages.</p>
+                    <p><strong>Note:</strong> You need to be logged in to view your bookings.</p>
+                </div>
+            `;
+        }
+
+        // Load system status
+        async function loadStatus() {
+            const statusDiv = document.getElementById('api-status');
+            
+            try {
+                // Check API health
+                const healthResponse = await fetch(`${API_BASE}/health`);
+                const healthData = await healthResponse.json();
+                
+                if (healthData.success) {
+                    statusDiv.innerHTML = `
+                        <div class="card">
+                            <h3>✅ API Status</h3>
+                            <p><strong>Server:</strong> <span class="status success">Running</span></p>
+                            <p><strong>Database:</strong> <span class="status success">Connected</span></p>
+                            <p><strong>Last Check:</strong> ${new Date().toLocaleString()}</p>
+                            <p><strong>Message:</strong> ${healthData.message}</p>
+                        </div>
+                    `;
+                } else {
+                    throw new Error('API health check failed');
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="card">
+                        <h3>❌ API Status</h3>
+                        <p><strong>Server:</strong> <span class="status warning">Not Responding</span></p>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p><strong>Solution:</strong> Make sure the API server is running on port 5000</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            loadTests();
+            loadStatus();
+        };
+    </script>
+</body>
+</html>

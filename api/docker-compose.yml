@@ -1,0 +1,182 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - TEST_CATALOG_SERVICE_URL=http://test-catalog-service:5002
+      - BOOKING_SERVICE_URL=http://booking-service:5003
+      - SAMPLE_COLLECTION_SERVICE_URL=http://sample-collection-service:5004
+      - REPORT_SERVICE_URL=http://report-service:5005
+      - PAYMENT_SERVICE_URL=http://payment-service:5006
+      - NOTIFICATION_SERVICE_URL=http://notification-service:5007
+      - LAB_INTEGRATION_SERVICE_URL=http://lab-integration-service:5008
+    depends_on:
+      - auth-service
+      - test-catalog-service
+      - booking-service
+      - sample-collection-service
+      - report-service
+      - payment-service
+      - notification-service
+      - lab-integration-service
+    networks:
+      - lab-network
+
+  # Auth Service
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "5001:5001"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/lab_auth
+      - JWT_SECRET=your_jwt_secret_here
+    depends_on:
+      - mongodb
+    networks:
+      - lab-network
+
+  # Test Catalog Service
+  test-catalog-service:
+    build: ./services/test-catalog-service
+    ports:
+      - "5002:5002"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/lab_test_catalog
+    depends_on:
+      - mongodb
+    networks:
+      - lab-network
+
+  # Booking Service
+  booking-service:
+    build: ./services/booking-service
+    ports:
+      - "5003:5003"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/lab_bookings
+    depends_on:
+      - mongodb
+    networks:
+      - lab-network
+
+  # Sample Collection Service
+  sample-collection-service:
+    build: ./services/sample-collection-service
+    ports:
+      - "5004:5004"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/lab_sample_collection
+    depends_on:
+      - mongodb
+    networks:
+      - lab-network
+
+  # Report Service
+  report-service:
+    build: ./services/report-service
+    ports:
+      - "5005:5005"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/lab_reports
+      - AWS_ACCESS_KEY_ID=your_aws_access_key
+      - AWS_SECRET_ACCESS_KEY=your_aws_secret_key
+      - AWS_REGION=us-east-1
+      - AWS_S3_BUCKET=lab-reports
+    depends_on:
+      - mongodb
+    networks:
+      - lab-network
+
+  # Payment Service
+  payment-service:
+    build: ./services/payment-service
+    ports:
+      - "5006:5006"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/lab_payments
+      - RAZORPAY_KEY_ID=your_razorpay_key
+      - RAZORPAY_KEY_SECRET=your_razorpay_secret
+      - PAYU_MERCHANT_KEY=your_payu_key
+      - PAYU_MERCHANT_SALT=your_payu_salt
+    depends_on:
+      - mongodb
+    networks:
+      - lab-network
+
+  # Notification Service
+  notification-service:
+    build: ./services/notification-service
+    ports:
+      - "5007:5007"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/lab_notifications
+      - TWILIO_ACCOUNT_SID=your_twilio_sid
+      - TWILIO_AUTH_TOKEN=your_twilio_token
+      - EMAIL_HOST=smtp.gmail.com
+      - EMAIL_PORT=587
+      - EMAIL_USER=your_email@gmail.com
+      - EMAIL_PASS=your_email_password
+    depends_on:
+      - mongodb
+    networks:
+      - lab-network
+
+  # Lab Integration Service
+  lab-integration-service:
+    build: ./services/lab-integration-service
+    ports:
+      - "5008:5008"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/lab_integration
+      - THYROCARE_API_KEY=your_thyrocare_key
+      - DR_LAL_PATH_API_KEY=your_drlal_key
+      - METROPOLIS_API_KEY=your_metropolis_key
+    depends_on:
+      - mongodb
+    networks:
+      - lab-network
+
+  # MongoDB
+  mongodb:
+    image: mongo:7.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    networks:
+      - lab-network
+
+  # Redis Cache
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - lab-network
+
+volumes:
+  mongodb_data:
+  redis_data:
+
+networks:
+  lab-network:
+    driver: bridge

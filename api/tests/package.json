@@ -1,0 +1,48 @@
+{
+  "name": "lab-platform-tests",
+  "version": "1.0.0",
+  "description": "Automated test suite for Lab Platform API",
+  "main": "setup.js",
+  "scripts": {
+    "test": "jest --detectOpenHandles --forceExit",
+    "test:watch": "jest --watch --detectOpenHandles",
+    "test:coverage": "jest --coverage --detectOpenHandles --forceExit",
+    "test:auth": "jest auth.test.js --detectOpenHandles",
+    "test:tests": "jest tests.test.js --detectOpenHandles",
+    "test:bookings": "jest bookings.test.js --detectOpenHandles",
+    "test:integration": "jest integration.test.js --detectOpenHandles",
+    "test:all": "jest *.test.js --detectOpenHandles --forceExit"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFilesAfterEnv": ["./setup.js"],
+    "testMatch": ["**/*.test.js"],
+    "collectCoverageFrom": [
+      "../controllers/**/*.js",
+      "../models/**/*.js",
+      "../routes/**/*.js",
+      "!**/node_modules/**"
+    ],
+    "coverageDirectory": "../coverage",
+    "coverageReporters": ["text", "lcov", "html"],
+    "verbose": true,
+    "testTimeout": 30000
+  },
+  "dependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "mongoose": "^8.0.3"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.8"
+  },
+  "keywords": [
+    "testing",
+    "api",
+    "healthcare",
+    "lab",
+    "automation"
+  ],
+  "author": "Lab Platform Team",
+  "license": "ISC"
+}

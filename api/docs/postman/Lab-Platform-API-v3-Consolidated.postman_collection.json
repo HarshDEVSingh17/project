@@ -1,0 +1,622 @@
+{
+	"info": {
+		"_postman_id": "lab-platform-v3-consolidated",
+		"name": "Lab Platform API v3 - Consolidated",
+		"description": "Complete Laboratory Booking and Management API - Version 3 with separated user and admin functionalities",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"version": {
+			"major": 3,
+			"minor": 0,
+			"patch": 0
+		}
+	},
+	"item": [
+		{
+			"name": "🔐 Authentication",
+			"item": [
+				{
+					"name": "User Registration",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"9876543210\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "User Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "me"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update User Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Updated\",\n  \"phone\": \"9876543299\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/profile",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "profile"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "logout"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "👤 User Functions",
+			"item": [
+				{
+					"name": "🧪 Tests Management",
+					"item": [
+						{
+							"name": "Get All Available Tests",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/tests",
+									"host": ["{{base_url}}"],
+									"path": ["api", "tests"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Test by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/tests/{{test_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "tests", "{{test_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Search Tests",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/tests/search?q=blood",
+									"host": ["{{base_url}}"],
+									"path": ["api", "tests", "search"],
+									"query": [
+										{
+											"key": "q",
+											"value": "blood"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "📦 Packages Management",
+					"item": [
+						{
+							"name": "Get All Available Packages",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/packages",
+									"host": ["{{base_url}}"],
+									"path": ["api", "packages"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Package by ID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/packages/{{package_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "packages", "{{package_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Popular Packages",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/packages/popular",
+									"host": ["{{base_url}}"],
+									"path": ["api", "packages", "popular"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "📅 Bookings Management",
+					"item": [
+						{
+							"name": "Create Individual Test Booking",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{user_token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"testId\": \"{{test_id}}\",\n  \"labId\": \"{{lab_id}}\",\n  \"preferredDate\": \"2024-02-01\",\n  \"preferredTimeSlot\": \"09:00-10:00\",\n  \"homeCollection\": false\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bookings/test",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bookings", "test"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Package Booking",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{user_token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"packageId\": \"{{package_id}}\",\n  \"labId\": \"{{lab_id}}\",\n  \"preferredDate\": \"2024-02-01\",\n  \"preferredTimeSlot\": \"10:00-11:00\",\n  \"homeCollection\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bookings/package",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bookings", "package"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get My Bookings",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{user_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/bookings/my",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bookings", "my"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cancel Booking",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{user_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/bookings/{{booking_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bookings", "{{booking_id}}"]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "👨‍💼 Admin Functions",
+			"item": [
+				{
+					"name": "🔐 Admin Authentication",
+					"item": [
+						{
+							"name": "Admin Login",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"admin@labplatform.com\",\n  \"password\": \"admin123\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": ["{{base_url}}"],
+									"path": ["api", "auth", "login"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "🧪 Tests Management",
+					"item": [
+						{
+							"name": "Create New Test",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Complete Blood Count\",\n  \"description\": \"Comprehensive blood test including RBC, WBC, platelets count\",\n  \"category\": \"blood\",\n  \"price\": 500,\n  \"duration\": \"24 hours\",\n  \"preparation\": \"Fasting required for 12 hours\",\n  \"isActive\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/tests",
+									"host": ["{{base_url}}"],
+									"path": ["api", "tests"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Test",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Complete Blood Count - Updated\",\n  \"price\": 550,\n  \"description\": \"Comprehensive blood test with advanced parameters\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/tests/{{test_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "tests", "{{test_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Test",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/tests/{{test_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "tests", "{{test_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Tests (Admin View)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/tests/admin/all",
+									"host": ["{{base_url}}"],
+									"path": ["api", "tests", "admin", "all"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "📦 Packages Management",
+					"item": [
+						{
+							"name": "Create New Package",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Basic Health Checkup\",\n  \"description\": \"Comprehensive basic health screening package\",\n  \"category\": \"health_checkup\",\n  \"price\": 1500,\n  \"testsIncluded\": [\n    {\"testId\": \"{{test_id}}\", \"included\": true}\n  ],\n  \"suitableFor\": \"adults\",\n  \"popular\": true,\n  \"popularityScore\": 5,\n  \"isActive\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/packages",
+									"host": ["{{base_url}}"],
+									"path": ["api", "packages"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Package",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Basic Health Checkup - Premium\",\n  \"price\": 1800,\n  \"description\": \"Enhanced health screening with additional tests\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/packages/{{package_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "packages", "{{package_id}}"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Package",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/packages/{{package_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "packages", "{{package_id}}"]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "📅 Bookings Management",
+					"item": [
+						{
+							"name": "Get All Bookings",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/bookings/admin/all",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bookings", "admin", "all"]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Booking Status",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{admin_token}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"confirmed\",\n  \"notes\": \"Booking confirmed by admin\"\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/bookings/{{booking_id}}/status",
+									"host": ["{{base_url}}"],
+									"path": ["api", "bookings", "{{booking_id}}", "status"]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "🔧 System",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/health",
+							"host": ["{{base_url}}"],
+							"path": ["api", "health"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000",
+			"type": "string"
+		},
+		{
+			"key": "user_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "test_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "package_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "lab_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "booking_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

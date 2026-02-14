@@ -1,0 +1,411 @@
+{
+	"info": {
+		"_postman_id": "user-api-v5-collection",
+		"name": "Lab Platform - User API Collection v5",
+		"description": "Complete collection of all user-facing APIs for the Lab Platform",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register New User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+									"pm.test(\"User registered successfully\", function () {",
+									"  const jsonData = pm.response.json();",
+									"  pm.expect(jsonData.success).to.be.true;",
+									"  pm.expect(jsonData.data).to.have.property('token');",
+									"  if (jsonData.success) {",
+									"    pm.environment.set(\"user_token\", jsonData.data.token);",
+									"    pm.environment.set(\"user_id\", jsonData.data.user._id);",
+									"  }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"{{user_name}}\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\",\n  \"phone\": \"{{user_phone}}\",\n  \"dateOfBirth\": \"1990-01-01\",\n  \"gender\": \"male\",\n  \"address\": {\n    \"street\": \"123 Test Street\",\n    \"city\": \"Test City\",\n    \"state\": \"Test State\",\n    \"pinCode\": \"123456\",\n    \"country\": \"India\"\n  }\n}"
+						},
+						"url": "{{base_url}}/api/auth/register"
+					}
+				},
+				{
+					"name": "User Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"Login successful\", function () {",
+									"  const jsonData = pm.response.json();",
+									"  pm.expect(jsonData.success).to.be.true;",
+									"  if (jsonData.success) {",
+									"    pm.environment.set(\"user_token\", jsonData.data.token);",
+									"    pm.environment.set(\"user_id\", jsonData.data.user._id);",
+									"  }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}"
+						},
+						"url": "{{base_url}}/api/auth/login"
+					}
+				},
+				{
+					"name": "Get User Profile",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/auth/me"
+					}
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{user_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated User Name\",\n  \"phone\": \"9876543211\"\n}"
+						},
+						"url": "{{base_url}}/api/auth/profile"
+					}
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{user_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPassword\": \"{{user_password}}\",\n  \"newPassword\": \"newpassword123\"\n}"
+						},
+						"url": "{{base_url}}/api/auth/change-password"
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/auth/logout"
+					}
+				}
+			]
+		},
+		{
+			"name": "Tests",
+			"item": [
+				{
+					"name": "Get All Tests",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/tests?page=1&limit=10&category=blood"
+					}
+				},
+				{
+					"name": "Get Test by ID",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/tests/{{test_id}}"
+					}
+				},
+				{
+					"name": "Get Test Categories",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/tests/categories"
+					}
+				}
+			]
+		},
+		{
+			"name": "Packages",
+			"item": [
+				{
+					"name": "Get All Packages",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/packages?page=1&limit=10&category=comprehensive&popular=true"
+					}
+				},
+				{
+					"name": "Get Package by ID",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/packages/{{package_id}}"
+					}
+				},
+				{
+					"name": "Get Package Categories",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/packages/categories"
+					}
+				}
+			]
+		},
+		{
+			"name": "Labs",
+			"item": [
+				{
+					"name": "Get All Labs",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/labs?page=1&limit=10&city=Mumbai&verified=true"
+					}
+				},
+				{
+					"name": "Get Lab by ID",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/labs/{{lab_id}}"
+					}
+				},
+				{
+					"name": "Search Labs",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/labs/search?q=diagnostic&city=Mumbai"
+					}
+				}
+			]
+		},
+		{
+			"name": "Bookings",
+			"item": [
+				{
+					"name": "Get Available Tests",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/bookings/tests/available"
+					}
+				},
+				{
+					"name": "Get Available Packages",
+					"request": {
+						"method": "GET",
+						"url": "{{base_url}}/api/bookings/packages/available"
+					}
+				},
+				{
+					"name": "Create Booking",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.json().success) {",
+									"  pm.environment.set(\"booking_id\", pm.response.json().data.booking._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{user_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tests\": [\"{{test_id}}\"],\n  \"packages\": [\"{{package_id}}\"],\n  \"preferredDate\": \"2024-02-15\",\n  \"preferredTime\": \"10:00 AM\",\n  \"homeCollection\": true\n}"
+						},
+						"url": "{{base_url}}/api/bookings"
+					}
+				},
+				{
+					"name": "Get My Bookings",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/bookings/my-bookings?page=1&limit=10"
+					}
+				},
+				{
+					"name": "Get Booking by ID",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/bookings/{{booking_id}}"
+					}
+				},
+				{
+					"name": "Update Booking",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{user_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"preferredDate\": \"2024-02-16\",\n  \"preferredTime\": \"11:00 AM\"\n}"
+						},
+						"url": "{{base_url}}/api/bookings/{{booking_id}}"
+					}
+				},
+				{
+					"name": "Cancel Booking",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{user_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Need to reschedule\"\n}"
+						},
+						"url": "{{base_url}}/api/bookings/{{booking_id}}/cancel"
+					}
+				}
+			]
+		},
+		{
+			"name": "Reports",
+			"item": [
+				{
+					"name": "Get My Reports",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/reports/my-reports?page=1&limit=10"
+					}
+				},
+				{
+					"name": "Get Report by ID",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/reports/{{report_id}}"
+					}
+				},
+				{
+					"name": "Download Report",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/reports/{{report_id}}/download"
+					}
+				}
+			]
+		},
+		{
+			"name": "Payments",
+			"item": [
+				{
+					"name": "Create Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{user_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bookingId\": \"{{booking_id}}\",\n  \"amount\": 1500,\n  \"paymentMethod\": \"online\"\n}"
+						},
+						"url": "{{base_url}}/api/payments"
+					}
+				},
+				{
+					"name": "Get Payment by ID",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/payments/{{payment_id}}"
+					}
+				},
+				{
+					"name": "Get My Payments",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/payments/my-payments?page=1&limit=10"
+					}
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"item": [
+				{
+					"name": "Get My Notifications",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/notifications?page=1&limit=10&read=false"
+					}
+				},
+				{
+					"name": "Mark Notification as Read",
+					"request": {
+						"method": "PATCH",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/notifications/{{notification_id}}/read"
+					}
+				},
+				{
+					"name": "Mark All as Read",
+					"request": {
+						"method": "PATCH",
+						"header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+						"url": "{{base_url}}/api/notifications/mark-all-read"
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000"
+		},
+		{
+			"key": "user_name",
+			"value": "Test User"
+		},
+		{
+			"key": "user_email",
+			"value": "testuser@example.com"
+		},
+		{
+			"key": "user_password",
+			"value": "password123"
+		},
+		{
+			"key": "user_phone",
+			"value": "9876543210"
+		}
+	]
+}

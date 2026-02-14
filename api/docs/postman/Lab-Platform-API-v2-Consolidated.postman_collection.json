@@ -1,0 +1,511 @@
+{
+	"info": {
+		"_postman_id": "lab-platform-api-v2-consolidated",
+		"name": "🏥 Lab Platform API v2 - Consolidated Server",
+		"description": "Complete API collection for Healthcare Lab Platform - Single Server Architecture (All microservices consolidated)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "consolidated-server-v2"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000",
+			"type": "string",
+			"description": "Base URL for the consolidated API server"
+		},
+		{
+			"key": "authToken",
+			"value": "",
+			"type": "string",
+			"description": "JWT authentication token"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "string",
+			"description": "Current user ID"
+		},
+		{
+			"key": "bookingId",
+			"value": "",
+			"type": "string",
+			"description": "Booking ID for testing"
+		},
+		{
+			"key": "testId",
+			"value": "",
+			"type": "string",
+			"description": "Test ID for testing"
+		},
+		{
+			"key": "packageId",
+			"value": "",
+			"type": "string",
+			"description": "Package ID for testing"
+		},
+		{
+			"key": "labId",
+			"value": "",
+			"type": "string",
+			"description": "Lab partner ID for testing"
+		},
+		{
+			"key": "reportId",
+			"value": "",
+			"type": "string",
+			"description": "Report ID for testing"
+		},
+		{
+			"key": "paymentId",
+			"value": "",
+			"type": "string",
+			"description": "Payment ID for testing"
+		},
+		{
+			"key": "collectionId",
+			"value": "",
+			"type": "string",
+			"description": "Sample collection ID for testing"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "🔐 Authentication",
+			"item": [
+				{
+					"name": "User Registration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('authToken', response.token);",
+									"    pm.collectionVariables.set('userId', response.user.id);",
+									"    pm.test('✅ User registered successfully');",
+									"} else {",
+									"    pm.test('❌ Registration failed');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"phone\": \"9876543210\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "User Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('authToken', response.token);",
+									"    pm.collectionVariables.set('userId', response.user.id);",
+									"    pm.test('✅ Login successful');",
+									"} else {",
+									"    pm.test('❌ Login failed');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john.doe@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Get Current User Profile",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/me",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "me"]
+						}
+					}
+				},
+				{
+					"name": "Update User Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Updated\",\n    \"phone\": \"9876543210\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "profile"]
+						}
+					}
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"currentPassword\": \"password123\",\n    \"newPassword\": \"newpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/change-password",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "change-password"]
+						}
+					}
+				},
+				{
+					"name": "User Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.collectionVariables.unset('authToken');",
+									"    pm.test('✅ Logout successful');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/logout",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "logout"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "🧪 Tests Management",
+			"item": [
+				{
+					"name": "Get All Tests",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.length > 0) {",
+									"        pm.collectionVariables.set('testId', response.data[0]._id);",
+									"    }",
+									"    pm.test('✅ Tests retrieved successfully');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/tests?category=blood&page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tests"],
+							"query": [
+								{
+									"key": "category",
+									"value": "blood"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Test by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/tests/{{testId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tests", "{{testId}}"]
+						}
+					}
+				},
+				{
+					"name": "Search Tests",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/tests?search=Complete Blood Count&category=blood",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tests"],
+							"query": [
+								{
+									"key": "search",
+									"value": "Complete Blood Count"
+								},
+								{
+									"key": "category",
+									"value": "blood"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Test Categories",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/tests/categories",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tests", "categories"]
+						}
+					}
+				},
+				{
+					"name": "Create Test (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Complete Blood Count\",\n    \"description\": \"Comprehensive blood test to measure various components of blood\",\n    \"category\": \"blood\",\n    \"price\": 500,\n    \"duration\": \"24 hours\",\n    \"preparation\": \"Fasting required for 8-12 hours\",\n    \"parameters\": [\n        {\n            \"name\": \"Hemoglobin\",\n            \"unit\": \"g/dL\",\n            \"normalRange\": \"13.5-17.5 (men), 12.0-15.5 (women)\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/tests",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tests"]
+						}
+					}
+				},
+				{
+					"name": "Update Test (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"price\": 550,\n    \"description\": \"Updated comprehensive blood test description\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/tests/{{testId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tests", "{{testId}}"]
+						}
+					}
+				},
+				{
+					"name": "Delete Test (Admin)",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/api/tests/{{testId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tests", "{{testId}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "📦 Packages Management",
+			"item": [
+				{
+					"name": "Get All Packages",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.length > 0) {",
+									"        pm.collectionVariables.set('packageId', response.data[0]._id);",
+									"    }",
+									"    pm.test('✅ Packages retrieved successfully');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/packages?page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "packages"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Popular Packages",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/packages/popular",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "packages", "popular"]
+						}
+					}
+				},
+				{
+					"name": "Get Package by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/packages/{{packageId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "packages", "{{packageId}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Package Categories",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/packages/categories",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "packages", "categories"]
+						}
+					}
+				},
+				{
+					"name": "Create Package (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Basic Health Checkup\",\n    \"description\": \"Comprehensive basic health screening package\",\n    \"category\": \"health_checkup\",\n    \"price\": 1500,\n    \"testsIncluded\": [\n        {\"testId\": \"{{testId}}\", \"included\": true}\n    ],\n    \"suitableFor\": \"adults\",\n    \"popular\": true,\n    \"popularityScore\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/packages",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "packages"]
+						}
+					}
+				},
+				{
+					"name": "Update Package (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"price\": 1800,\n    \"popular\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/packages/{{packageId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "packages", "{{packageId}}"]
+						}
+					}
+				},
+				{
+					"name": "Delete Package (Admin)",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{baseUrl}}/api/packages/{{packageId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "packages", "{{packageId}}"]
+						}
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,539 @@
+{
+	"info": {
+		"_postman_id": "admin-api-v5-collection",
+		"name": "Lab Platform - Admin API Collection v5",
+		"description": "Complete collection of all admin-facing APIs for the Lab Platform",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Admin Authentication",
+			"item": [
+				{
+					"name": "Admin Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"Admin login successful\", function () {",
+									"  const jsonData = pm.response.json();",
+									"  pm.expect(jsonData.success).to.be.true;",
+									"  if (jsonData.success) {",
+									"    pm.environment.set(\"admin_token\", jsonData.data.token);",
+									"    pm.environment.set(\"admin_id\", jsonData.data.user._id);",
+									"  }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+						},
+						"url": "{{base_url}}/api/auth/login"
+					}
+				},
+				{
+					"name": "Admin Logout",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/auth/logout"
+					}
+				}
+			]
+		},
+		{
+			"name": "Admin Dashboard",
+			"item": [
+				{
+					"name": "Get Dashboard Stats",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/admin/dashboard/stats"
+					}
+				},
+				{
+					"name": "Get Recent Activities",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/admin/dashboard/activities"
+					}
+				},
+				{
+					"name": "Get Revenue Analytics",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/admin/dashboard/revenue?period=monthly"
+					}
+				}
+			]
+		},
+		{
+			"name": "Tests Management",
+			"item": [
+				{
+					"name": "Create Test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.json().success) {",
+									"  pm.environment.set(\"test_id\", pm.response.json().data.test._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Complete Blood Count\",\n  \"description\": \"Comprehensive blood test for overall health check\",\n  \"category\": \"blood\",\n  \"price\": 500,\n  \"duration\": 30,\n  \"preparation\": \"Fasting required for 10-12 hours\",\n  \"parameters\": [\"Hemoglobin\", \"WBC Count\", \"RBC Count\", \"Platelets\"],\n  \"isActive\": true\n}"
+						},
+						"url": "{{base_url}}/api/tests"
+					}
+				},
+				{
+					"name": "Update Test",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Complete Blood Count (Updated)\",\n  \"price\": 550,\n  \"isActive\": true\n}"
+						},
+						"url": "{{base_url}}/api/tests/{{test_id}}"
+					}
+				},
+				{
+					"name": "Delete Test",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/tests/{{test_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Packages Management",
+			"item": [
+				{
+					"name": "Create Package",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.json().success) {",
+									"  pm.environment.set(\"package_id\", pm.response.json().data.package._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Basic Health Checkup\",\n  \"description\": \"Essential health screening package\",\n  \"price\": 1500,\n  \"originalPrice\": 2000,\n  \"category\": \"comprehensive\",\n  \"suitableFor\": \"all\",\n  \"testsIncluded\": [\"{{test_id}}\"],\n  \"popular\": true,\n  \"isActive\": true\n}"
+						},
+						"url": "{{base_url}}/api/packages"
+					}
+				},
+				{
+					"name": "Update Package",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Basic Health Checkup (Updated)\",\n  \"price\": 1600,\n  \"popular\": false\n}"
+						},
+						"url": "{{base_url}}/api/packages/{{package_id}}"
+					}
+				},
+				{
+					"name": "Delete Package",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/packages/{{package_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Labs Management",
+			"item": [
+				{
+					"name": "Create Lab",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.json().success) {",
+									"  pm.environment.set(\"lab_id\", pm.response.json().data.lab._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"City Diagnostic Center\",\n  \"email\": \"info@citydiagnostic.com\",\n  \"phone\": \"9876543210\",\n  \"address\": {\n    \"street\": \"456 Lab Street\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"pinCode\": \"400001\",\n    \"country\": \"India\"\n  },\n  \"licenseNumber\": \"LAB123456\",\n  \"specialties\": [\"pathology\", \"biochemistry\"],\n  \"homeCollection\": true,\n  \"operatingHours\": \"Mon-Sat: 8AM-8PM\",\n  \"verified\": true\n}"
+						},
+						"url": "{{base_url}}/api/labs"
+					}
+				},
+				{
+					"name": "Update Lab",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"City Diagnostic Center (Updated)\",\n  \"verified\": false\n}"
+						},
+						"url": "{{base_url}}/api/labs/{{lab_id}}"
+					}
+				},
+				{
+					"name": "Delete Lab",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/labs/{{lab_id}}"
+					}
+				},
+				{
+					"name": "Verify Lab",
+					"request": {
+						"method": "PATCH",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/labs/{{lab_id}}/verify"
+					}
+				}
+			]
+		},
+		{
+			"name": "Bookings Management",
+			"item": [
+				{
+					"name": "Get All Bookings",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/bookings/admin/all?page=1&limit=10&status=pending"
+					}
+				},
+				{
+					"name": "Update Booking Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"confirmed\",\n  \"notes\": \"Booking confirmed for sample collection\"\n}"
+						},
+						"url": "{{base_url}}/api/bookings/admin/{{booking_id}}/status"
+					}
+				},
+				{
+					"name": "Get Booking Statistics",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/bookings/stats/summary?period=monthly"
+					}
+				}
+			]
+		},
+		{
+			"name": "Users Management",
+			"item": [
+				{
+					"name": "Get All Users",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/admin/users?page=1&limit=10&role=user"
+					}
+				},
+				{
+					"name": "Get User by ID",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/admin/users/{{user_id}}"
+					}
+				},
+				{
+					"name": "Update User Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"isActive\": false,\n  \"reason\": \"Account suspended due to policy violation\"\n}"
+						},
+						"url": "{{base_url}}/api/admin/users/{{user_id}}/status"
+					}
+				},
+				{
+					"name": "Delete User",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/admin/users/{{user_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Reports Management",
+			"item": [
+				{
+					"name": "Get All Reports",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/reports/admin/all?page=1&limit=10"
+					}
+				},
+				{
+					"name": "Create Report",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.json().success) {",
+									"  pm.environment.set(\"report_id\", pm.response.json().data.report._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bookingId\": \"{{booking_id}}\",\n  \"testResults\": [{\n    \"testName\": \"Complete Blood Count\",\n    \"result\": \"Normal\",\n    \"referenceRange\": \"4.5-5.5 million cells/mcL\",\n    \"unit\": \"million cells/mcL\",\n    \"status\": \"normal\"\n  }],\n  \"summary\": \"All test results are within normal range.\",\n  \"recommendations\": \"Continue regular health checkups.\",\n  \"status\": \"completed\"\n}"
+						},
+						"url": "{{base_url}}/api/reports/admin/create"
+					}
+				},
+				{
+					"name": "Update Report",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"summary\": \"Updated summary with additional findings.\",\n  \"status\": \"completed\"\n}"
+						},
+						"url": "{{base_url}}/api/reports/admin/{{report_id}}"
+					}
+				},
+				{
+					"name": "Delete Report",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/reports/admin/{{report_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Payments Management",
+			"item": [
+				{
+					"name": "Get All Payments",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/payments/admin/all?page=1&limit=10&status=completed"
+					}
+				},
+				{
+					"name": "Update Payment Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"completed\",\n  \"transactionId\": \"TXN123456789\",\n  \"notes\": \"Payment received successfully\"\n}"
+						},
+						"url": "{{base_url}}/api/payments/admin/{{payment_id}}/status"
+					}
+				},
+				{
+					"name": "Refund Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 500,\n  \"reason\": \"Service cancelled as per customer request\"\n}"
+						},
+						"url": "{{base_url}}/api/payments/admin/{{payment_id}}/refund"
+					}
+				}
+			]
+		},
+		{
+			"name": "Notifications Management",
+			"item": [
+				{
+					"name": "Send Notification",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"System Maintenance\",\n  \"message\": \"The system will be under maintenance from 2AM to 4AM tomorrow.\",\n  \"type\": \"system\",\n  \"recipients\": \"all\"\n}"
+						},
+						"url": "{{base_url}}/api/notifications/admin/send"
+					}
+				},
+				{
+					"name": "Get All Notifications",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/notifications/admin/all?page=1&limit=10"
+					}
+				},
+				{
+					"name": "Delete Notification",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/notifications/admin/{{notification_id}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "Categories Management",
+			"item": [
+				{
+					"name": "Create Category",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Genetic Tests\",\n  \"description\": \"DNA and genetic testing services\",\n  \"type\": \"test\",\n  \"isActive\": true\n}"
+						},
+						"url": "{{base_url}}/api/categories"
+					}
+				},
+				{
+					"name": "Update Category",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Genetic Tests (Updated)\",\n  \"isActive\": true\n}"
+						},
+						"url": "{{base_url}}/api/categories/{{category_id}}"
+					}
+				},
+				{
+					"name": "Delete Category",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+						"url": "{{base_url}}/api/categories/{{category_id}}"
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000"
+		},
+		{
+			"key": "admin_email",
+			"value": "admin@labplatform.com"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin123"
+		}
+	]
+}
