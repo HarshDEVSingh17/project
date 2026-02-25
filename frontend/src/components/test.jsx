@@ -1,20 +1,22 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Search, Filter, Clock, Droplet, X, ChevronDown, ArrowLeft, Info, Star, Home as HomeIcon, Phone, Check, AlertCircle, TrendingUp, Shield, Loader2 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useGetTestsQuery } from '../store/apiSlice';
+import { useDispatch } from 'react-redux';
+import { addToCart } from '../store/slices/cartSlice';
 
-const TestCard = ({ name, price, originalPrice, reportTime, fastingRequired, category, onBook, description, includes, preparation, discount, popular, homeCollection }) => (
-  <div className={`bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border-2 ${popular ? 'border-teal-500' : 'border-gray-100'} group`}>
+const TestCard = ({ name, price, originalPrice, reportTime, fastingRequired, category, onBook, onAddToCart, description, includes, preparation, discount, popular, homeCollection }) => (
+  <div className={`bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border-2 ${popular ? 'border-teal-500' : 'border-gray-100'} group flex flex-col h-full`}>
     {/* Card Header with Badge */}
     <div className="relative">
       <div className="bg-gradient-to-r from-teal-500 to-blue-500 p-4">
-        <div className="flex justify-between items-start">
-          <div className="flex-1">
+        <div className="flex justify-between items-start mb-2">
+          <div className="flex-1 flex flex-wrap gap-2">
             <span className="text-xs bg-white/20 backdrop-blur-sm text-white px-2 py-1 rounded-full font-medium">
               {category}
             </span>
             {popular && (
-              <span className="ml-2 text-xs bg-yellow-400 text-yellow-900 px-2 py-1 rounded-full font-bold">
+              <span className="text-xs bg-yellow-400 text-yellow-900 px-2 py-1 rounded-full font-bold">
                 ⭐ Popular
               </span>
             )}
@@ -25,87 +27,115 @@ const TestCard = ({ name, price, originalPrice, reportTime, fastingRequired, cat
             </div>
           )}
         </div>
+        {/* Test Name - Prominent */}
+        <h3 className="text-lg font-bold text-white leading-tight line-clamp-2 group-hover:text-teal-50 transition-colors">
+          {name}
+        </h3>
       </div>
     </div>
 
     {/* Card Body */}
-    <div className="p-5">
-      <h3 className="text-lg font-bold text-gray-900 mb-3 group-hover:text-teal-600 transition-colors">
-        {name}
-      </h3>
-      
+    <div className="p-5 flex-1 flex flex-col">
       {description && (
         <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>
       )}
 
-      {/* Test Details */}
-      <div className="space-y-2 mb-4">
-        <div className="flex items-center text-sm text-gray-700">
-          <Clock className="w-4 h-4 mr-2 text-teal-600 flex-shrink-0" />
-          <span className="font-medium">Report: </span>
-          <span className="ml-1">{reportTime}</span>
-        </div>
-        
-        <div className="flex items-center text-sm text-gray-700">
-          <Droplet className="w-4 h-4 mr-2 text-teal-600 flex-shrink-0" />
-          <span className="font-medium">Fasting: </span>
-          <span className={`ml-1 ${fastingRequired ? 'text-orange-600' : 'text-green-600'} font-medium`}>
-            {fastingRequired ? 'Required (8-12 hrs)' : 'Not Required'}
-          </span>
+      {/* Key Information Cards */}
+      <div className="grid grid-cols-2 gap-2 mb-4">
+        {/* Report Time - Prominent */}
+        <div className="bg-teal-50 border border-teal-200 rounded-lg p-3">
+          <div className="flex items-center mb-1">
+            <Clock className="w-4 h-4 text-teal-600 mr-1.5 flex-shrink-0" />
+            <span className="text-xs font-semibold text-teal-900">Report Time</span>
+          </div>
+          <p className="text-sm font-bold text-teal-700">{reportTime}</p>
         </div>
 
+        {/* Fasting Requirement - Prominent */}
+        <div className={`border rounded-lg p-3 ${fastingRequired ? 'bg-orange-50 border-orange-200' : 'bg-green-50 border-green-200'}`}>
+          <div className="flex items-center mb-1">
+            <Droplet className={`w-4 h-4 mr-1.5 flex-shrink-0 ${fastingRequired ? 'text-orange-600' : 'text-green-600'}`} />
+            <span className={`text-xs font-semibold ${fastingRequired ? 'text-orange-900' : 'text-green-900'}`}>Fasting</span>
+          </div>
+          <p className={`text-sm font-bold ${fastingRequired ? 'text-orange-700' : 'text-green-700'}`}>
+            {fastingRequired ? 'Required' : 'Not Required'}
+          </p>
+          {fastingRequired && (
+            <p className="text-xs text-orange-600 mt-0.5">8-12 hours</p>
+          )}
+        </div>
+      </div>
+
+      {/* Additional Details */}
+      <div className="space-y-2 mb-4 flex-1">
         {homeCollection && (
-          <div className="flex items-center text-sm text-gray-700">
-            <HomeIcon className="w-4 h-4 mr-2 text-teal-600 flex-shrink-0" />
-            <span className="text-green-600 font-medium">Free Home Collection</span>
+          <div className="flex items-center text-sm text-gray-700 bg-green-50 px-3 py-2 rounded-lg">
+            <HomeIcon className="w-4 h-4 mr-2 text-green-600 flex-shrink-0" />
+            <span className="text-green-700 font-medium">Free Home Collection Available</span>
           </div>
         )}
 
         {includes && (
-          <div className="flex items-start text-sm text-gray-700">
-            <Check className="w-4 h-4 mr-2 text-teal-600 flex-shrink-0 mt-0.5" />
-            <span className="font-medium">Includes: </span>
-            <span className="ml-1">{includes}</span>
+          <div className="flex items-start text-sm text-gray-700 bg-blue-50 px-3 py-2 rounded-lg">
+            <Check className="w-4 h-4 mr-2 text-blue-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <span className="font-semibold text-blue-900">Includes: </span>
+              <span className="text-blue-700">{includes}</span>
+            </div>
           </div>
         )}
       </div>
 
       {/* Preparation Alert */}
-      {preparation && (
+      {/* {preparation && (
         <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-4">
           <div className="flex items-start">
             <AlertCircle className="w-4 h-4 text-orange-600 mr-2 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-semibold text-orange-800 mb-1">Preparation Required:</p>
-              <p className="text-xs text-orange-700">{preparation}</p>
+              <p className="text-xs font-semibold text-orange-800 mb-1">Sample Preparation:</p>
+              <p className="text-xs text-orange-700 line-clamp-2">{preparation}</p>
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       {/* Price Section */}
-      <div className="flex justify-between items-center pt-4 border-t border-gray-200">
-        <div>
+      <div className="pt-4 border-t border-gray-200 mt-auto">
+        <div className="mb-3">
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-gray-900">₹{price}</span>
-            {originalPrice && (
-              <span className="text-sm text-gray-500 line-through">₹{originalPrice}</span>
+            <span className="text-2xl font-bold text-gray-900">₹{price?.toLocaleString('en-IN')}</span>
+            {originalPrice && originalPrice > price && (
+              <span className="text-sm text-gray-500 line-through">₹{originalPrice?.toLocaleString('en-IN')}</span>
             )}
           </div>
           <p className="text-xs text-gray-500 mt-1">Inclusive of all taxes</p>
         </div>
-        <button 
-          onClick={onBook}
-          className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2.5 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
-        >
-          Book Now
-        </button>
+        <div className="flex gap-2">
+          {onAddToCart && (
+            <button 
+              onClick={onAddToCart}
+              className="flex-1 bg-white border-2 border-teal-600 text-teal-600 hover:bg-teal-50 px-4 py-2.5 rounded-lg font-semibold transition-all shadow-sm hover:shadow-md"
+            >
+              Add to Cart
+            </button>
+          )}
+          {onBook && (
+            <button 
+              onClick={onBook}
+              className={`${onAddToCart ? 'flex-1' : 'w-full'} bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap`}
+            >
+              Book Now
+            </button>
+          )}
+        </div>
       </div>
     </div>
   </div>
 );
 
 export default function TestPage() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -163,13 +193,32 @@ export default function TestPage() {
   const filteredTests = useMemo(() => {
     let result = allTests;
 
+    // Helper function to get fasting requirement from test
+    const getFastingRequired = (test) => {
+      if (test.fastingRequired !== undefined) return test.fastingRequired;
+      const specs = test.specifications || {};
+      return specs.fastingRequired === 'Yes' || specs.fastingRequired === true;
+    };
+
+    // Helper function to get report time from test
+    const getReportTime = (test) => {
+      const specs = test.specifications || {};
+      return specs.reportTime || test.reportTime || '24 Hours';
+    };
+
     // Search filter
     if (searchQuery) {
-      result = result.filter(test => 
-        test.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        test.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        test.category.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      const query = searchQuery.toLowerCase();
+      result = result.filter(test => {
+        const name = (test.fullName || test.name || '').toLowerCase();
+        const description = (test.description || '').toLowerCase();
+        const category = (test.category || '').toLowerCase();
+        const sku = (test.sku || '').toLowerCase();
+        return name.includes(query) || 
+               description.includes(query) || 
+               category.includes(query) ||
+               sku.includes(query);
+      });
     }
 
     // Category filter
@@ -179,9 +228,9 @@ export default function TestPage() {
 
     // Fasting filter
     if (fastingFilter === 'fasting') {
-      result = result.filter(test => test.fastingRequired);
+      result = result.filter(test => getFastingRequired(test));
     } else if (fastingFilter === 'no-fasting') {
-      result = result.filter(test => !test.fastingRequired);
+      result = result.filter(test => !getFastingRequired(test));
     }
 
     // Price range filter
@@ -200,16 +249,16 @@ export default function TestPage() {
       result = [...result].sort((a, b) => b.price - a.price);
     } else if (sortBy === 'time') {
       result = [...result].sort((a, b) => {
-        const timeA = parseInt(a.reportTime);
-        const timeB = parseInt(b.reportTime);
+        const timeA = parseInt(getReportTime(a)) || 24;
+        const timeB = parseInt(getReportTime(b)) || 24;
         return timeA - timeB;
       });
     } else if (sortBy === 'popular') {
-      result = [...result].sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
+      result = [...result].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     }
 
     return result;
-  }, [searchQuery, selectedCategory, sortBy, fastingFilter, priceRange]);
+  }, [allTests, searchQuery, selectedCategory, sortBy, fastingFilter, priceRange]);
 
   const activeFiltersCount = 
     (selectedCategory !== 'all' ? 1 : 0) + 
@@ -483,27 +532,46 @@ export default function TestPage() {
         {/* Test Cards Grid */}
         {filteredTests.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredTests.map(test => (
-              <TestCard
-                key={test._id}
-                name={test.name}
-                price={test.price}
-                originalPrice={test.originalPrice}
-                discount={test.originalPrice ? Math.round(((test.originalPrice - test.price) / test.originalPrice) * 100) : null}
-                reportTime={test.reportTime || '24 Hours'}
-                fastingRequired={test.fastingRequired || false}
-                category={test.category || 'Diagnostic Test'}
-                description={test.description}
-                includes={test.specifications ? Object.values(test.specifications).join(', ') : null}
-                preparation={test.preparation}
-                popular={test.featured || false}
-                homeCollection={test.homeCollection !== false}
-                onBook={() => {
-                  console.log(`Booking ${test.name}`);
-                  // Add booking logic here
-                }}
-              />
-            ))}
+            {filteredTests.map(test => {
+              // Extract nested fields from specifications
+              const specifications = test.specifications || {};
+              const reportTime = specifications.reportTime || test.reportTime || '24 Hours';
+              const fastingRequired = specifications.fastingRequired === 'Yes' || specifications.fastingRequired === true || test.fastingRequired || false;
+              const method = specifications.method || '';
+              const sampleQuantity = specifications.sampleQuantity || '';
+              
+              // Build includes string from specifications
+              const includesParts = [];
+              if (method) includesParts.push(`Method: ${method}`);
+              if (sampleQuantity) includesParts.push(`Sample: ${sampleQuantity}`);
+              if (specifications.nabl) includesParts.push('NABL Certified');
+              
+              return (
+                <TestCard
+                  key={test._id}
+                  name={test.fullName || test.name || 'Unnamed Test'}
+                  price={test.price}
+                  originalPrice={test.originalPrice}
+                  discount={test.originalPrice && test.originalPrice > test.price ? Math.round(((test.originalPrice - test.price) / test.originalPrice) * 100) : null}
+                  reportTime={reportTime}
+                  fastingRequired={fastingRequired}
+                  category={test.category || 'Diagnostic Test'}
+                  description={test.description}
+                  includes={includesParts.length > 0 ? includesParts.join(' • ') : null}
+                  preparation={test.preparation || specifications.sampleGuideline || ''}
+                  popular={test.featured || false}
+                  homeCollection={test.homeCollection !== false}
+                  onAddToCart={() => {
+                    dispatch(addToCart(test));
+                  }}
+                  onBook={() => {
+                    // Navigate to checkout with single test
+                    dispatch(addToCart(test));
+                    navigate('/checkout');
+                  }}
+                />
+              );
+            })}
           </div>
         ) : (
           <div className="text-center py-16 bg-white rounded-xl shadow-sm">

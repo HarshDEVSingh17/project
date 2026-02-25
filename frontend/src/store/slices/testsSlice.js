@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { testsAPI } from '../../services/api';
+import { testsAPI } from '../../services/api';   // ✅ FIXED: was "/src/services/api.js" (Vite cache path)
 
-// Async thunks
+// ─── Async Thunks ─────────────────────────────────────────────────────────────
+
 export const fetchTests = createAsyncThunk(
   'tests/fetchTests',
   async (params = {}, { rejectWithValue }) => {
@@ -98,7 +99,8 @@ export const deleteTest = createAsyncThunk(
   }
 );
 
-// Initial state
+// ─── Initial State ────────────────────────────────────────────────────────────
+
 const initialState = {
   tests: [],
   currentTest: null,
@@ -119,7 +121,25 @@ const initialState = {
   },
 };
 
-// Slice
+// ─── Helper: safely extract tests array from any backend response shape ───────
+// Handles: { data: [] } | { tests: [] } | [] | { data: { tests: [] } }
+const extractTests = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.tests)) return payload.tests;
+  if (Array.isArray(payload?.data?.tests)) return payload.data.tests;
+  return [];
+};
+
+const extractCategories = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.categories)) return payload.categories;
+  return [];
+};
+
+// ─── Slice ────────────────────────────────────────────────────────────────────
+
 const testsSlice = createSlice({
   name: 'tests',
   initialState,
@@ -139,120 +159,126 @@ const testsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Fetch Tests
+      // ── Fetch Tests ──────────────────────────────────────────────────────
       .addCase(fetchTests.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
       .addCase(fetchTests.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.tests = action.payload.data;
+        state.tests = extractTests(action.payload);  // ✅ FIXED: safe extraction
         state.pagination = {
-          currentPage: action.payload.currentPage,
-          totalPages: action.payload.pages,
-          totalItems: action.payload.total,
-          itemsPerPage: action.payload.data.length,
+          currentPage: action.payload?.currentPage ?? action.payload?.page ?? 1,
+          totalPages:  action.payload?.pages ?? action.payload?.totalPages ?? 1,
+          totalItems:  action.payload?.total ?? action.payload?.totalItems ?? state.tests.length,
+          itemsPerPage: state.tests.length,
         };
       })
       .addCase(fetchTests.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Fetch Test by ID
+
+      // ── Fetch Test By ID ─────────────────────────────────────────────────
       .addCase(fetchTestById.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
       .addCase(fetchTestById.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.currentTest = action.payload.data;
+        // ✅ FIXED: handle both { data: {} } and plain object
+        state.currentTest = action.payload?.data ?? action.payload;
       })
       .addCase(fetchTestById.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Search Tests
+
+      // ── Search Tests ─────────────────────────────────────────────────────
       .addCase(searchTests.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
       .addCase(searchTests.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.tests = action.payload.data;
+        state.tests = extractTests(action.payload);  // ✅ FIXED: safe extraction
       })
       .addCase(searchTests.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Fetch Tests by Category
+
+      // ── Fetch Tests By Category ──────────────────────────────────────────
       .addCase(fetchTestsByCategory.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
       .addCase(fetchTestsByCategory.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.tests = action.payload.data;
+        state.tests = extractTests(action.payload);  // ✅ FIXED: safe extraction
       })
       .addCase(fetchTestsByCategory.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Fetch Categories
+
+      // ── Fetch Categories ─────────────────────────────────────────────────
       .addCase(fetchTestCategories.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
       .addCase(fetchTestCategories.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.categories = action.payload.data;
+        state.categories = extractCategories(action.payload);  // ✅ FIXED: safe extraction
       })
       .addCase(fetchTestCategories.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Create Test
+
+      // ── Create Test ──────────────────────────────────────────────────────
       .addCase(createTest.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
       .addCase(createTest.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.tests.push(action.payload.data);
+        const newTest = action.payload?.data ?? action.payload;
+        if (newTest) state.tests.push(newTest);  // ✅ FIXED: guard against undefined push
       })
       .addCase(createTest.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Update Test
+
+      // ── Update Test ──────────────────────────────────────────────────────
       .addCase(updateTest.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
       .addCase(updateTest.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.tests.findIndex(test => test._id === action.payload.data._id);
-        if (index !== -1) {
-          state.tests[index] = action.payload.data;
-        }
-        if (state.currentTest?._id === action.payload.data._id) {
-          state.currentTest = action.payload.data;
+        const updated = action.payload?.data ?? action.payload;
+        if (updated?._id) {
+          const index = state.tests.findIndex((t) => t._id === updated._id);
+          if (index !== -1) state.tests[index] = updated;
+          if (state.currentTest?._id === updated._id) state.currentTest = updated;
         }
       })
       .addCase(updateTest.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
-      // Delete Test
+
+      // ── Delete Test ──────────────────────────────────────────────────────
       .addCase(deleteTest.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
       .addCase(deleteTest.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.tests = state.tests.filter(test => test._id !== action.payload);
-        if (state.currentTest?._id === action.payload) {
-          state.currentTest = null;
-        }
+        state.tests = state.tests.filter((t) => t._id !== action.payload);
+        if (state.currentTest?._id === action.payload) state.currentTest = null;
       })
       .addCase(deleteTest.rejected, (state, action) => {
         state.isLoading = false;

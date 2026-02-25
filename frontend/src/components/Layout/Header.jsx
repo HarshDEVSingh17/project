@@ -12,7 +12,7 @@ import {
   Mail,
   MapPin
 } from 'lucide-react';
-import { logout } from '../../store/authSlice';
+import { logout } from '../../store/slices/authSlice';
 
 const Header = () => {
   const { isAuthenticated, user } = useSelector((state) => state.auth);

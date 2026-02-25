@@ -1,9 +1,10 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { API_BASE_URL } from '../config/api';
 
 export const apiSlice = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'http://localhost:5000/api',
+    baseUrl: API_BASE_URL,
     prepareHeaders: (headers, { getState }) => {
       const token = getState().auth?.token;
       if (token) {
@@ -12,67 +13,56 @@ export const apiSlice = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Tests', 'Packages', 'Offers', 'Products', 'Orders', 'Bookings', 'Users', 'Reports', 'Labs', 'Notifications'],
+  tagTypes: ['Tests', 'Packages', 'Offers', 'Products', 'Bookings', 'Users', 'Reports', 'Labs', 'Notifications'],
   endpoints: (builder) => ({
-    // Diagnostic Tests
+    // Diagnostic Tests - maps to /tests
     getTests: builder.query({
       query: (params = {}) => ({
-        url: '/products',
-        params: {
-          tags: 'blood test,cholesterol,thyroid,diabetes,liver,kidney,vitamin,iron',
-          ...params
-        }
+        url: '/tests',
+        params: { limit: 10, ...params },
       }),
       providesTags: ['Tests'],
     }),
-    
+
     getTestById: builder.query({
-      query: (id) => `/products/${id}`,
+      query: (id) => `/tests/${id}`,
       providesTags: (result, error, id) => [{ type: 'Tests', id }],
     }),
 
-    // Health Packages
+    // Health Packages - maps to /packages
     getPackages: builder.query({
       query: (params = {}) => ({
-        url: '/products',
-        params: {
-          tags: 'health checkup,comprehensive,senior,women',
-          ...params
-        }
+        url: '/packages',
+        params: { limit: 10, ...params },
       }),
       providesTags: ['Packages'],
     }),
 
-    // Special Offers
+    // Special Offers - popular packages
     getOffers: builder.query({
       query: (params = {}) => ({
-        url: '/products',
-        params: {
-          tags: 'full body,diabetic care,heart',
-          featured: true,
-          ...params
-        }
+        url: '/packages/popular',
+        params,
       }),
       providesTags: ['Offers'],
     }),
 
-    // All Products (for admin)
+    // Products - maps to /products
     getAllProducts: builder.query({
       query: (params = {}) => ({
         url: '/products',
-        params
+        params,
       }),
       providesTags: ['Products'],
     }),
 
-    // Admin CRUD operations
     createProduct: builder.mutation({
       query: (product) => ({
         url: '/products',
         method: 'POST',
         body: product,
       }),
-      invalidatesTags: ['Products', 'Tests', 'Packages', 'Offers'],
+      invalidatesTags: ['Products'],
     }),
 
     updateProduct: builder.mutation({
@@ -85,7 +75,7 @@ export const apiSlice = createApi({
         { type: 'Products' },
         { type: 'Tests', id },
         { type: 'Packages', id },
-        { type: 'Offers', id }
+        { type: 'Offers', id },
       ],
     }),
 
@@ -97,42 +87,10 @@ export const apiSlice = createApi({
       invalidatesTags: ['Products', 'Tests', 'Packages', 'Offers'],
     }),
 
-    // Orders
-    getOrders: builder.query({
-      query: (params = {}) => ({
-        url: '/orders',
-        params,
-      }),
-      providesTags: ['Orders'],
-    }),
-
-    getOrderById: builder.query({
-      query: (id) => `/orders/${id}`,
-      providesTags: (result, error, id) => [{ type: 'Orders', id }],
-    }),
-
-    createOrder: builder.mutation({
-      query: (order) => ({
-        url: '/orders',
-        method: 'POST',
-        body: order,
-      }),
-      invalidatesTags: ['Orders'],
-    }),
-
-    updateOrder: builder.mutation({
-      query: ({ id, ...order }) => ({
-        url: `/orders/${id}`,
-        method: 'PUT',
-        body: order,
-      }),
-      invalidatesTags: (result, error, { id }) => [{ type: 'Orders', id }],
-    }),
-
-    // Bookings
+    // Bookings - maps to /bookings
     getBookings: builder.query({
       query: (params = {}) => ({
-        url: '/bookings',
+        url: '/bookings/my-bookings',
         params,
       }),
       providesTags: ['Bookings'],
@@ -161,7 +119,7 @@ export const apiSlice = createApi({
       invalidatesTags: (result, error, { id }) => [{ type: 'Bookings', id }],
     }),
 
-    // Users (Admin only)
+    // Admin Users
     getUsers: builder.query({
       query: (params = {}) => ({
         url: '/admin/users',
@@ -270,9 +228,11 @@ export const apiSlice = createApi({
     markNotificationAsRead: builder.mutation({
       query: (id) => ({
         url: `/notifications/${id}/read`,
-        method: 'PUT',
+        method: 'PATCH',
       }),
-      invalidatesTags: (result, error, id) => [{ type: 'Notifications', id }],
+      invalidatesTags: (result, error, id) => [
+        { type: 'Notifications', id },
+      ],
     }),
   }),
 });
@@ -286,10 +246,6 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
-  useGetOrdersQuery,
-  useGetOrderByIdQuery,
-  useCreateOrderMutation,
-  useUpdateOrderMutation,
   useGetBookingsQuery,
   useGetBookingByIdQuery,
   useCreateBookingMutation,

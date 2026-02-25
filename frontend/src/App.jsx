@@ -20,6 +20,9 @@ import Packages from './pages/User/Packages';
 import PackageDetail from './pages/User/PackageDetail';
 import Labs from './pages/User/Labs';
 import LabDetail from './pages/User/LabDetail';
+import Cart from './pages/User/Cart';
+import Checkout from './pages/User/Checkout';
+import BookingSuccess from './pages/User/BookingSuccess';
 import Bookings from './pages/User/Bookings';
 import BookingDetail from './pages/User/BookingDetail';
 import Reports from './pages/User/Reports';
@@ -68,12 +71,16 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
+        <Route path="/test" element={<Navigate to="/tests" replace />} />
         <Route path="/tests" element={<Tests />} />
         <Route path="/tests/:id" element={<TestDetail />} />
         <Route path="/packages" element={<Packages />} />
         <Route path="/packages/:id" element={<PackageDetail />} />
         <Route path="/labs" element={<Labs />} />
         <Route path="/labs/:id" element={<LabDetail />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/booking-success/:id" element={<BookingSuccess />} />
         <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" />} />
         <Route path="/register" element={!isAuthenticated ? <Register /> : <Navigate to="/" />} />
         

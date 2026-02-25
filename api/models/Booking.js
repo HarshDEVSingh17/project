@@ -69,7 +69,14 @@ const bookingSchema = new mongoose.Schema({
   bookingId: {
     type: String,
     unique: true,
-    required: true
+    required: true,
+    // Generate a default booking ID so validation passes
+    default: function () {
+      const date = new Date();
+      const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '');
+      const randomStr = crypto.randomBytes(2).toString('hex').toUpperCase();
+      return `BK-${dateStr}-${randomStr}`;
+    }
   },
 
   // Personal Information

@@ -16,7 +16,11 @@
     "test:integration": "cd tests && npx jest integration.test.js --detectOpenHandles --forceExit",
     "test:api": "node postman/test-runner.js",
     "seed": "node utils/seeder.js",
-    "seed:diagnostic": "node scripts/seedData.js"
+    "seed:diagnostic": "node scripts/seedData.js",
+    "firebase:install": "cd functions && npm install",
+    "firebase:emulate": "firebase emulators:start --only functions",
+    "firebase:deploy": "firebase deploy --only functions",
+    "firebase:logs": "firebase functions:log"
   },
   "keywords": [
     "laboratory",

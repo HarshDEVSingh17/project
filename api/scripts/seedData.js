@@ -1,407 +1,192 @@
 const mongoose = require('mongoose');
+const fs = require('fs');
+const path = require('path');
 const Product = require('../models/product');
+const Test = require('../models/Test');
 const User = require('../models/user');
+require('dotenv').config({path: path.resolve(__dirname, '..', '.env')});
 require('dotenv').config();
 
-// Sample diagnostic data
-const dummyProducts = [
-  // Diagnostic Tests
-  {
-    name: 'Complete Blood Count (CBC)',
-    description: 'Complete analysis of blood cells including RBC, WBC, platelets, and hemoglobin levels',
-    price: 299,
-    originalPrice: 499,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: true,
-    tags: ['blood test', 'complete health', 'routine checkup'],
-    specifications: {
-      includes: 'RBC, WBC, Hemoglobin, Platelet Count',
-      preparation: 'No special preparation needed',
-      reportTime: '6-12 Hours'
-    },
-    images: ['cbc-test.jpg'],
-    isActive: true
-  },
-  {
-    name: 'Lipid Profile (Complete)',
-    description: 'Comprehensive cholesterol test to check heart disease risk and overall cardiovascular health',
-    price: 499,
-    originalPrice: 799,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: true,
-    tags: ['cholesterol', 'heart health', 'cardiac'],
-    specifications: {
-      includes: 'Total Cholesterol, HDL, LDL, Triglycerides, VLDL',
-      preparation: 'Fasting for 10-12 hours required. Only water allowed',
-      reportTime: '24 Hours'
-    },
-    images: ['lipid-profile.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Thyroid Profile (T3, T4, TSH)',
-    description: 'Complete thyroid function test to detect thyroid disorders like hypothyroidism or hyperthyroidism',
-    price: 599,
-    originalPrice: 999,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: true,
-    tags: ['thyroid', 'hormone', 'metabolism'],
-    specifications: {
-      includes: 'T3, T4, TSH levels',
-      preparation: 'No fasting required. Take medicines as prescribed',
-      reportTime: '24 Hours'
-    },
-    images: ['thyroid-test.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'HbA1c (Glycated Hemoglobin)',
-    description: 'Measures average blood sugar levels over past 2-3 months. Essential for diabetes management',
-    price: 399,
-    originalPrice: 649,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: false,
-    tags: ['diabetes', 'blood sugar', 'glucose'],
-    specifications: {
-      includes: 'HbA1c percentage',
-      preparation: 'No fasting needed. Can be done anytime',
-      reportTime: '24-48 Hours'
-    },
-    images: ['hba1c-test.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Liver Function Test (LFT)',
-    description: 'Comprehensive liver health assessment to detect liver diseases, fatty liver, or hepatitis',
-    price: 549,
-    originalPrice: 899,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: false,
-    tags: ['liver', 'organ function', 'hepatitis'],
-    specifications: {
-      includes: 'SGOT, SGPT, Bilirubin, ALP, Protein levels',
-      preparation: 'Fasting 10-12 hours required. Avoid alcohol 24 hours before test',
-      reportTime: '24 Hours'
-    },
-    images: ['liver-function.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Kidney Function Test (KFT)',
-    description: 'Complete kidney function analysis to detect kidney disease or infections',
-    price: 549,
-    originalPrice: 849,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: false,
-    tags: ['kidney', 'renal', 'organ function'],
-    specifications: {
-      includes: 'Creatinine, Urea, BUN, Uric Acid',
-      preparation: 'No fasting required. Maintain normal water intake',
-      reportTime: '24 Hours'
-    },
-    images: ['kidney-function.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Vitamin D (25-OH) Total',
-    description: 'Vitamin D deficiency is common in India. Check your levels for bone health and immunity',
-    price: 899,
-    originalPrice: 1499,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: true,
-    tags: ['vitamin', 'bone health', 'immunity'],
-    specifications: {
-      includes: 'Vitamin D2 and D3 levels',
-      preparation: 'No special preparation needed',
-      reportTime: '48 Hours'
-    },
-    images: ['vitamin-d-test.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Vitamin B12',
-    description: 'Essential for nerve function, energy, and blood cell formation. Common deficiency in vegetarians',
-    price: 699,
-    originalPrice: 1099,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: false,
-    tags: ['vitamin', 'nerve', 'energy'],
-    specifications: {
-      includes: 'Serum B12 levels',
-      preparation: 'Avoid B12 supplements 24 hours before test',
-      reportTime: '48 Hours'
-    },
-    images: ['vitamin-b12-test.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Fasting Blood Sugar (FBS)',
-    description: 'Basic diabetes screening test to check blood glucose levels',
-    price: 149,
-    originalPrice: 249,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: true,
-    tags: ['diabetes', 'blood sugar', 'screening'],
-    specifications: {
-      includes: 'Fasting glucose level',
-      preparation: 'Fast for 8-10 hours. Only water allowed',
-      reportTime: '6-12 Hours'
-    },
-    images: ['blood-sugar-test.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Iron Studies Complete',
-    description: 'Complete iron profile to detect anemia, iron deficiency, or iron overload',
-    price: 799,
-    originalPrice: 1299,
-    category: 'other', // Using 'other' since diagnostic categories aren't in enum
-    brand: 'HealthCare Labs',
-    stock: 100,
-    featured: false,
-    tags: ['iron', 'anemia', 'blood'],
-    specifications: {
-      includes: 'Serum Iron, TIBC, Ferritin, Transferrin Saturation',
-      preparation: 'Fasting 8-12 hours required. Avoid iron supplements for 24 hours',
-      reportTime: '24 Hours'
-    },
-    images: ['iron-studies.jpg'],
-    active: true,
-    isActive: true
-  },
+// Load raw lab JSON
+const rawDataPath = path.join(__dirname, '..', 'yash-product.json');
+const rawTests = JSON.parse(fs.readFileSync(rawDataPath, 'utf-8'));
+const CATEGORY_MAP = {
+  GRP: 'other',
+  INV: 'other',
+  PKG: 'other'
+};
 
-  // Health Packages
-  {
-    name: 'Basic Health Checkup',
-    description: 'Essential health screening package for overall wellness assessment',
-    price: 899,
-    originalPrice: 1499,
-    category: 'other', // Using 'other' since package categories aren't in enum
-    brand: 'HealthCare Packages',
-    stock: 50,
-    featured: false,
-    tags: ['health checkup', 'basic', 'wellness'],
-    specifications: {
-      includes: 'CBC, Blood Sugar, Liver Function, Kidney Function, Lipid Profile',
-      preparation: 'Fasting required for some tests',
-      reportTime: '24-48 Hours'
-    },
-    images: ['basic-health-package.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Comprehensive Wellness Package',
-    description: 'Complete health assessment with advanced diagnostic tests for thorough evaluation',
-    price: 2499,
-    originalPrice: 3999,
-    category: 'other', // Using 'other' since package categories aren't in enum
-    brand: 'HealthCare Packages',
-    stock: 50,
-    featured: true,
-    tags: ['comprehensive', 'complete health', 'advanced'],
-    specifications: {
-      includes: 'CBC, Blood Sugar, LFT, KFT, Lipid Profile, Thyroid Profile, Vitamin D, Vitamin B12',
-      preparation: 'Fasting required for some tests',
-      reportTime: '48-72 Hours'
-    },
-    images: ['comprehensive-wellness.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Senior Citizen Package',
-    description: 'Specialized health package designed for elderly patients with age-appropriate tests',
-    price: 1799,
-    originalPrice: 2999,
-    category: 'other', // Using 'other' since package categories aren't in enum
-    brand: 'HealthCare Packages',
-    stock: 50,
-    featured: false,
-    tags: ['senior', 'elderly', 'age 60+'],
-    specifications: {
-      includes: 'CBC, Blood Sugar, LFT, KFT, Lipid Profile, Thyroid, Vitamin D, PSA (for men)',
-      preparation: 'Fasting required for some tests',
-      reportTime: '48-72 Hours'
-    },
-    images: ['senior-citizen-package.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Women Care Package',
-    description: 'Comprehensive health screening package specifically designed for women\'s health needs',
-    price: 1599,
-    originalPrice: 2599,
-    category: 'other', // Using 'other' since package categories aren't in enum
-    brand: 'HealthCare Packages',
-    stock: 50,
-    featured: false,
-    tags: ['women', 'female', 'womens health'],
-    specifications: {
-      includes: 'CBC, Blood Sugar, LFT, KFT, Lipid Profile, Thyroid, Vitamin D, Vitamin B12, Iron Studies',
-      preparation: 'Fasting required for some tests',
-      reportTime: '48-72 Hours'
-    },
-    images: ['women-care-package.jpg'],
-    active: true,
-    isActive: true
-  },
+function truncate(text, max = 100) {
+  if (!text) return '';
+  return text.length > max ? text.slice(0, max - 3) + '...' : text;
+}
 
-  // Special Offers
-  {
-    name: 'Full Body Checkup',
-    description: 'Complete diagnostic evaluation including all major organ functions and vital health parameters',
-    price: 1299,
-    originalPrice: 2499,
-    category: 'other', // Using 'other' since offer categories aren't in enum
-    brand: 'HealthCare Offers',
-    stock: 30,
-    featured: true,
-    tags: ['full body', 'complete', 'special offer'],
+function transformTestToProduct(test, adminId) {
+  // ✅ DEFINE fullName FIRST
+  const fullName = test["Test Name"] || "Unnamed Test";
+  return {
+    name: truncate(fullName, 100),   // short UI-safe name
+    fullName: truncate(fullName, 100),              // full medical name (trimmed to model limit)
+
+    sku: test["Test Code"],
+    price: Number(test["Price"]) || 0,
+    originalPrice: Number(test["Price"]) || 0,
+    category: CATEGORY_MAP[test["Test Type"]] || 'other',
+
+    brand: "Yash Pathology",
+    stock: 999,
+    featured: false,
+
+    tags: [
+      test["Method"],
+      test["Test Type"],
+      test["NABL"] === "Y" ? "NABL Certified" : "Non-NABL"
+    ].filter(Boolean),
+
+    description: truncate(test["Sample Guideline"], 1000) || "",
+
     specifications: {
-      includes: '72 comprehensive tests covering all major health parameters',
-      preparation: 'Fasting required for some tests',
-      reportTime: '48-72 Hours'
+      method: test["Method"],
+      sampleQuantity: test["Sample Quantity"],
+      fastingRequired: test["Fasting Req?"],
+      reportTime: test["Reported On"],
+      nabl: test["NABL"] === "Y"
     },
-    images: ['full-body-checkup.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Diabetes Care Package',
-    description: 'Specialized package for diabetes monitoring and management with essential tests',
-    price: 599,
-    originalPrice: 1200,
-    category: 'other', // Using 'other' since offer categories aren't in enum
-    brand: 'HealthCare Offers',
-    stock: 30,
-    featured: true,
-    tags: ['diabetes', 'blood sugar', 'diabetic care'],
-    specifications: {
-      includes: '12 tests for comprehensive diabetes management',
-      preparation: 'Fasting required for some tests',
-      reportTime: '24-48 Hours'
-    },
-    images: ['diabetes-care-package.jpg'],
-    active: true,
-    isActive: true
-  },
-  {
-    name: 'Heart Health Package',
-    description: 'Cardiovascular health assessment with tests specifically for heart disease risk evaluation',
-    price: 1899,
-    originalPrice: 3500,
-    category: 'other', // Using 'other' since offer categories aren't in enum
-    brand: 'HealthCare Offers',
-    stock: 30,
-    featured: true,
-    tags: ['heart', 'cardiac', 'cardiovascular'],
-    specifications: {
-      includes: '35 tests focused on heart health and risk assessment',
-      preparation: 'Fasting required for some tests',
-      reportTime: '48-72 Hours'
-    },
-    images: ['heart-health-package.jpg'],
-    active: true,
-    isActive: true
+
+    images: [],
+    isActive: true,
+    createdBy: adminId
+  };
+}
+
+function transformTestToTestModel(test, index) {
+  // Generate unique testCode if missing or empty
+  let testCode = test["Test Code"];
+  if (!testCode || testCode.trim() === '') {
+    testCode = `TEST-${index}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   }
-];
+  // Clean and trim testCode
+  testCode = testCode.trim();
+  
+  // Map JSON fields to Test model schema
+  return {
+    testCode: testCode,
+    testName: test["Test Name"] || "Unnamed Test",
+    testType: test["Test Type"] === "GRP" || test["Test Type"] === "INV" ? test["Test Type"] : "GRP",
+    method: test["Method"] || "Not Specified",
+    sampleQuantity: test["Sample Quantity"] || "Not Specified",
+    fastingRequired: test["Fasting Req?"] === "Yes" || test["Fasting Req?"] === true || false,
+    NABL: test["NABL"] === "Y" || test["NABL"] === true || false,
+    reportedOn: test["Reported On"] || "24 Hours",
+    price: Number(test["Price"]) || 0,
+    sampleGuideline: test["Sample Guideline"] || ""
+  };
+}
 
 async function seedDatabase() {
   try {
-    // Connect to MongoDB
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/diagnostic-center', {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
-    
-    console.log('🔗 Connected to MongoDB');
+    const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/booking-app'; 
+    await mongoose.connect(mongoUri);
 
-    // Find or create admin user for createdBy field
-    let adminUser = await User.findOne({ email: 'admin@example.com' });
+    console.log('🔗 MongoDB connected');
+
+    const admin = await User.findOne({ role: 'admin' });
+    if (!admin) throw new Error('Admin user not found');
+
+    // Seed Products
+    await Product.deleteMany({});
+    console.log('🗑️ Products cleared');
+
+    const products = rawTests
+      .filter(t => t["Test Name"] && t["Price"])
+      .map(t => transformTestToProduct(t, admin._id));
+
+    await Product.insertMany(products);
+    console.log(`✅ Inserted ${products.length} products`);
+
+    // Seed Tests (for /api/tests endpoint)
+    await Test.deleteMany({});
+    console.log('🗑️ Tests cleared');
     
-    if (!adminUser) {
-      console.log('👤 Creating admin user...');
-      adminUser = new User({
-        name: 'System Admin',
-        email: 'admin@example.com',
-        password: 'admin123', // This will be hashed by the User model pre-save hook
-        role: 'admin',
-        mobileNumber: '9876543210' // Valid 10-digit mobile number
-      });
-      await adminUser.save();
-      console.log('✅ Admin user created successfully');
-    } else {
-      console.log('👤 Using existing admin user');
+    // Drop old problematic indexes if they exist
+    try {
+      const testCollection = mongoose.connection.collection('tests');
+      const indexes = await testCollection.indexes();
+      for (const index of indexes) {
+        if (index.name === 'name_1' || index.key?.name) {
+          await testCollection.dropIndex(index.name);
+          console.log(`🗑️ Dropped old index: ${index.name}`);
+        }
+      }
+    } catch (indexErr) {
+      // Ignore errors if index doesn't exist
+      console.log('ℹ️ No old indexes to drop or error dropping:', indexErr.message);
     }
 
-    // Clear existing products (optional - comment out if you want to keep existing data)
-    console.log('🗑️  Clearing existing products...');
-    await Product.deleteMany({});
+    // Transform and filter tests (don't require Test Code, we'll generate if missing)
+    const tests = rawTests
+      .filter(t => t["Test Name"] && t["Price"])
+      .map((t, index) => transformTestToTestModel(t, index));
+
+    // Remove duplicates based on testCode, keeping the first occurrence
+    const uniqueTests = [];
+    const seenCodes = new Set();
+    let duplicateCount = 0;
     
-    // Add createdBy to all products
-    const productsWithCreator = dummyProducts.map(product => ({
-      ...product,
-      createdBy: adminUser._id
-    }));
+    for (const test of tests) {
+      if (!seenCodes.has(test.testCode)) {
+        seenCodes.add(test.testCode);
+        uniqueTests.push(test);
+      } else {
+        duplicateCount++;
+        // Generate a new unique code for duplicates
+        test.testCode = `TEST-DUP-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        uniqueTests.push(test);
+      }
+    }
+
+    if (duplicateCount > 0) {
+      console.log(`⚠️ Found ${duplicateCount} duplicate test codes, generated unique codes`);
+    }
+
+    // Insert tests one by one to handle any remaining duplicates gracefully
+    let insertedCount = 0;
+    let errorCount = 0;
     
-    // Insert dummy products
-    console.log('📦 Inserting dummy products...');
-    const insertedProducts = await Product.insertMany(productsWithCreator);
+    for (const test of uniqueTests) {
+      try {
+        await Test.create(test);
+        insertedCount++;
+      } catch (err) {
+        if (err.code === 11000) {
+          // Duplicate key error - generate new code and retry
+          test.testCode = `TEST-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+          try {
+            await Test.create(test);
+            insertedCount++;
+          } catch (retryErr) {
+            errorCount++;
+            console.error(`Failed to insert test: ${test.testName}`, retryErr.message);
+          }
+        } else {
+          errorCount++;
+          console.error(`Failed to insert test: ${test.testName}`, err.message);
+        }
+      }
+    }
     
-    console.log(`✅ Successfully inserted ${insertedProducts.length} products!`);
-    console.log('\n📊 Inserted Products Summary:');
-    
-    // Summary by tags (since we're using 'other' for all categories)
-    const diagnosticTests = insertedProducts.filter(p => p.tags.includes('blood test') || p.tags.includes('cholesterol') || p.tags.includes('thyroid') || p.tags.includes('diabetes') || p.tags.includes('liver') || p.tags.includes('kidney') || p.tags.includes('vitamin') || p.tags.includes('iron')).length;
-    const packages = insertedProducts.filter(p => p.tags.includes('health checkup') || p.tags.includes('comprehensive') || p.tags.includes('senior') || p.tags.includes('women')).length;
-    const offers = insertedProducts.filter(p => p.tags.includes('full body') || p.tags.includes('diabetes care') || p.tags.includes('heart')).length;
-    
-    console.log(`   🧪 Diagnostic Tests: ${diagnosticTests}`);
-    console.log(`   📦 Health Packages: ${packages}`);
-    console.log(`   🎯 Special Offers: ${offers}`);
-    console.log(`   📄 Total: ${insertedProducts.length}`);
-    
-    console.log('\n🎉 Database seeding completed successfully!');
-    
-  } catch (error) {
-    console.error('❌ Error seeding database:', error);
+    console.log(`✅ Inserted ${insertedCount} tests${errorCount > 0 ? ` (${errorCount} errors)` : ''}`);
+
+  } catch (err) {
+    console.error('❌ Seeding failed:', err);
+    if (err.writeErrors) {
+      console.error('Duplicate errors:', err.writeErrors.length);
+    }
   } finally {
     await mongoose.disconnect();
-    console.log('🔌 Disconnected from MongoDB');
   }
 }
 
-// Run the seeding function
 if (require.main === module) {
   seedDatabase();
 }
-
-module.exports = { seedDatabase, dummyProducts };

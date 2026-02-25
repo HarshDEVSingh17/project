@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { User, Mail, Phone, Lock, Edit2, Save, X, AlertCircle, Loader2, LogOut } from 'lucide-react';
-import { updateProfile, changePassword, logout } from '../../store/authSlice';
+import { updateProfile, changePassword, logout } from '../../store/slices/authSlice';
 
 const UserProfile = () => {
   const dispatch = useDispatch();

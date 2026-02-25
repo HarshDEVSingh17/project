@@ -3,7 +3,8 @@ const User = require('./models/user');
 
 async function createAdminUser() {
   try {
-    await mongoose.connect('mongodb://localhost:27017/diagnostic-center');
+    const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/booking-app';
+    await mongoose.connect(mongoUri);
     console.log('Connected to MongoDB');
     
     // Check all users

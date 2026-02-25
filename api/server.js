@@ -41,6 +41,7 @@ app.use('/api/payments', require('./routes/paymentRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
 app.use('/api/collection', require('./routes/collectionRoutes'));
 app.use('/api/categories', require('./routes/categoryRoutes'));
+app.use('/api/seed', require('./routes/seedRoutes'));
 
 // Health check
 app.get('/api/health', (req, res) => {

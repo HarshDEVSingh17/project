@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Test = require('../models/Test');
 
 // @desc    Get all tests
@@ -49,17 +50,61 @@ const getTests = async (req, res) => {
   }
 };
 
+// @desc    Search tests (alias for frontend)
+// @route   GET /api/tests/search?q=cbc
+// @access  Public
+const searchTests = async (req, res) => {
+  try {
+    const q = (req.query.q || '').trim();
+    const { testType, page = 1, limit = 10, NABL } = req.query;
+
+    let query = {};
+    if (testType) query.testType = testType;
+    if (NABL !== undefined) query.NABL = NABL === 'true';
+
+    if (q) {
+      query.$or = [
+        { testName: { $regex: q, $options: 'i' } },
+        { testCode: { $regex: q, $options: 'i' } },
+        { method: { $regex: q, $options: 'i' } },
+      ];
+    }
+
+    const tests = await Test.find(query)
+      .sort({ testCode: 1 })
+      .limit(limit * 1)
+      .skip((page - 1) * limit);
+
+    const total = await Test.countDocuments(query);
+
+    res.status(200).json({
+      success: true,
+      count: tests.length,
+      total,
+      pages: Math.ceil(total / limit),
+      currentPage: page,
+      data: tests,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+};
+
 // @desc    Get single test
 // @route   GET /api/tests/:id
 // @access  Public
 const getTest = async (req, res) => {
   try {
-    const test = await Test.findOne({ 
-      $or: [
-        { _id: req.params.id },
-        { testCode: req.params.id }
-      ]
-    });
+    const idOrCode = req.params.id;
+    const or = [{ testCode: idOrCode }];
+    if (mongoose.Types.ObjectId.isValid(idOrCode)) {
+      or.unshift({ _id: idOrCode });
+    }
+
+    const test = await Test.findOne({ $or: or });
 
     if (!test) {
       return res.status(404).json({
@@ -238,6 +283,7 @@ const bulkInsertTests = async (req, res) => {
 
 module.exports = {
   getTests,
+  searchTests,
   getTest,
   createTest,
   updateTest,

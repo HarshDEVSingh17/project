@@ -4,6 +4,16 @@
 
 This is a comprehensive healthcare laboratory platform built with microservices architecture, following the pattern shown in the architecture diagram.
 
+## 🤖 How the backend works (simple)
+
+- The backend is made of small services, each doing one job: authentication, test catalog, bookings, sample collection, reports, payments, and notifications.
+- Clients (web or mobile) call the API Gateway. The gateway checks authentication and forwards requests to the correct service.
+- Each service exposes HTTP endpoints, uses controllers to handle requests, and uses Mongoose models to read/write its MongoDB database.
+- Time-consuming work (PDF report creation, syncing with external labs, sending emails/SMS) runs as background jobs or separate worker services.
+- Third-party systems (payment gateways, lab partner APIs, Twilio/SMTP) are called only by the services that need them.
+- Configuration and secrets live in `.env` files (or a secret manager in production). Services can be run individually (npm) or together via `docker-compose`/Kubernetes.
+
+
 ## 🏗️ Architecture
 
 ### **Services**
